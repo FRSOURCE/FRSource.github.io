@@ -11,11 +11,11 @@ const urlsToCache = [
     "/",
     "/_astro/ThemeMenu.Bsc1fXoB.css",
     "/_astro/contactDialog.CcFOwkJK.js",
-    "/_astro/glitch.veil.DbCpMruE.js",
-    "/_astro/idle.mZXsPswD.js",
-    "/_astro/index.astro_astro_type_script_index_0_lang.DfTApY_f.js"
+    "/_astro/glitch.veil.DN03ASMK.js",
+    "/_astro/idle.DA1DdvLM.js",
+    "/_astro/index.astro_astro_type_script_index_0_lang.BvBEhWxn.js"
 ];
-const CACHE_NAME = 'frsource-cache-8830746ba369';
+const CACHE_NAME = 'frsource-cache-f4d3818be988';
 
 // pages that are controlled by this service worker
 const PAGES_TO_CONTROL = ['/', '/index.html'];
