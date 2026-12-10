@@ -22,9 +22,9 @@
     "keywords": [],
     "devDependencies": {
         "@frsource/is-animated": "^1.0.1",
-        "@frsource/prettier-config": "1.48.3",
+        "@frsource/prettier-config": "1.48.4",
         "@swc-node/register": "1.12.1",
-        "@swc/core": "1.16.22",
+        "@swc/core": "1.16.30",
         "@types/command-line-args": "5.2.3",
         "@types/cross-spawn": "6.0.6",
         "@types/fs-extra": "11.0.4",
@@ -34,17 +34,17 @@
         "command-line-args": "6.0.2",
         "concurrently": "10.0.7",
         "cpy-cli": "7.0.0",
-        "cross-spawn": "7.0.6",
+        "cross-spawn": "7.1.1",
         "fs-extra": "11.4.1",
         "gray-matter": "4.0.3",
         "lodash-es": "^4.17.21",
         "node-fetch": "^3.3.0",
-        "prettier": "3.10.1",
-        "sharp": "0.35.5",
+        "prettier": "3.10.2",
+        "sharp": "0.35.6",
         "string-replace-async": "3.0.2",
         "feed": "^6.0.0",
         "vitepress": "2.0.0-alpha.21",
-        "vue": "3.5.46"
+        "vue": "3.5.47"
     },
     "dependencies": {
         "simple-icons": "16.38.1"
