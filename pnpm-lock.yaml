@@ -246,8 +246,8 @@ importers:
         specifier: 7.0.0
         version: 7.0.0
       cross-spawn:
-        specifier: 7.1.1
-        version: 7.1.1
+        specifier: 7.1.2
+        version: 7.1.2
       feed:
         specifier: ^6.0.0
         version: 6.0.0
@@ -282,8 +282,8 @@ importers:
   packages/index:
     dependencies:
       '@frsource/autoresize-textarea':
-        specifier: 2.0.243
-        version: 2.0.243
+        specifier: 2.0.244
+        version: 2.0.244
       powerglitch:
         specifier: 2.5.0
         version: 2.5.0
@@ -808,8 +808,8 @@ packages:
     cpu: [x64]
     os: [win32]
 
-  '@frsource/autoresize-textarea@2.0.243':
-    resolution: {integrity: sha512-gYWOUCukdd4xTwPSdO56jUnTwuxRy31B+2s+EuAg0rMm5CJONlmTPQmyq1SckzKDvQemKEgpS6E53hN0tHIBow==}
+  '@frsource/autoresize-textarea@2.0.244':
+    resolution: {integrity: sha512-zn0LmtWbEz4Bu2Oz97/PNJIlbl0KkRbzRT3i3ZgmZyAjbfm0i0lwKwcV3NxtG/7Gsf1l4frKWv+vD8My4m8Y1Q==}
 
   '@frsource/is-animated@1.1.29':
     resolution: {integrity: sha512-xM4UIt+Gc6RxiKvmNER/VMe9dy5NjXIcgE1ctx4BLwPDXicKBNqXEPS96M7FVedsCBHJ0DVYXVtddleQ+DRgng==}
@@ -2572,8 +2572,8 @@ packages:
     resolution: {integrity: sha512-/H2B3WW9gccZJKjKoDZsIrDU3MkkHlxgheT82hUbInC5fEdi4+54zyYpFueZT9pLfr5ObrtgN4MsYYrmTmHzeg==}
     engines: {node: '>=20'}
 
-  cross-spawn@7.1.1:
-    resolution: {integrity: sha512-5C1f5EJPk6MZcJQRmWrfv8T5Vo+9H/OIZTOJdrTAZlmQDeMdmZxMQD6IHJMkvmF253SajbDvJ8UHJy3xjj9tyA==}
+  cross-spawn@7.1.2:
+    resolution: {integrity: sha512-8BPK2r+sKWC8sDinRwLwrFMq2lXTBBwzYYEB9LiCznfMurOi4FOvQflq3XOLGG+HPdMSVpe+k/s96+AtDEOgPg==}
     engines: {node: '>= 8'}
 
   crossws@0.3.5:
@@ -4492,7 +4492,7 @@ snapshots:
   '@esbuild/win32-x64@0.27.7':
     optional: true
 
-  '@frsource/autoresize-textarea@2.0.243': {}
+  '@frsource/autoresize-textarea@2.0.244': {}
 
   '@frsource/is-animated@1.1.29': {}
 
@@ -5940,7 +5940,7 @@ snapshots:
       p-filter: 4.1.0
       p-map: 7.0.4
 
-  cross-spawn@7.1.1:
+  cross-spawn@7.1.2:
     dependencies:
       path-key: 3.1.1
       shebang-command: 2.0.0
