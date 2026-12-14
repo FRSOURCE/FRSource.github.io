@@ -28,7 +28,7 @@
         "typescript": "6.0.3"
     },
     "dependencies": {
-        "@frsource/autoresize-textarea": "2.0.243",
+        "@frsource/autoresize-textarea": "2.0.244",
         "powerglitch": "2.5.0"
     },
     "type": "module"
