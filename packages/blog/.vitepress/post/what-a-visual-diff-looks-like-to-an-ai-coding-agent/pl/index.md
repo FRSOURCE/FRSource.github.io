@@ -1,8 +1,8 @@
 ---
 description: >-
     Obraz diffa z czerwoną plamą to interfejs zbudowany dla ludzkich oczu. Oto
-    co faktycznie dostaje agent AI do kodowania z testu wizualnego, dlaczego to
-    drogie i mgliste oraz jak wygląda lepszy wynik.
+    co faktycznie dostaje agent AI do kodowania z testu wizualnego, ile to
+    kosztuje i co się stało, gdy zamiast obrazków dałem mu opis zmiany.
 head:
     - - meta
       - name: keywords
@@ -19,95 +19,117 @@ author: frs
 
 Twój agent właśnie zmienił plik CSS. Testy wizualne ruszają i padają. Agent dostaje informację „3 screenshoty się różnią" i trzy pliki PNG.
 
-Co dzieje się dalej, to temat tego wpisu. Spoiler: interfejs zbudowany dla ludzi, czyli diff z czerwoną plamą, słabo pasuje do agentów, i warto zrozumieć dlaczego, zanim wepniesz testy wizualne w pętlę agenta.
+Co dzieje się dalej, to temat tego wpisu. Interfejs zbudowany dla ludzi, czyli diff z czerwoną plamą, słabo pasuje do agentów, i warto zrozumieć dlaczego, zanim wepniesz testy wizualne w pętlę agenta.
 
 ## Co widzisz, a co dostaje agent
 
-Kiedy człowiek otwiera obraz diffa, jego układ wzrokowy wykonuje mnóstwo darmowej pracy. Widzimy czerwony obszar, zerkamy na baseline i rozpoznajemy: „aha, przycisk się przesunął" albo „to tylko data". Zajmuje to sekundę.
+Gdy człowiek otwiera obraz diffa, jego układ wzrokowy wykonuje mnóstwo darmowej pracy. Widzimy czerwony obszar, zerkamy na baseline i rozpoznajemy „aha, przycisk się przesunął" albo „to tylko data". Zajmuje to sekundę.
 
-Agent dostaje co innego:
+Agent dostaje coś innego:
 
-1. **Tekst w terminalu.** Zwykle nazwę testu, komunikat w stylu „screenshot comparison failed: N pixels differ" i ścieżki do plików.
-2. **Opcjonalnie obrazy.** Jeśli agent potrafi i chce otworzyć PNG-i, każdy z nich zamieniany jest na tokeny przez model wizyjny.
+1. Tekst w terminalu. Zwykle nazwę testu, komunikat w stylu „screenshot comparison failed: N pixels differ" i kilka ścieżek do plików.
+2. Opcjonalnie obrazy. Jeśli agent otworzy PNG-i, model wizyjny zamienia każdy z nich na tokeny.
 
 Te dwa kanały mają przeciwne problemy.
 
 ### Kanał tekstowy jest zbyt cienki
 
-„1204 piksele się różnią (ratio 0.01)" mówi, _ile_, ale nie _co_ ani _gdzie_. To jedna duża rzecz czy tysiąc małych? To komponent, który agent właśnie edytował, czy sąsiad, który się przez to przesunął? Bez oglądania obrazów agent nie ma jak tego stwierdzić.
+„1,204 pixels differ (ratio 0.01)" mówi ile, ale nie co ani gdzie. Czy to jedna duża rzecz, czy tysiąc małych? Czy to komponent, który agent właśnie edytował, czy sąsiad, który się przesunął przez to? Nie da się tego stwierdzić bez oglądania obrazów.
 
-### Kanał obrazowy jest drogi i mglisty
+### Kanał obrazowy działa, ale nie jest za darmo
 
-Otwarcie obrazów rozwiązuje brak odpowiedzi na „co", ale kosztem:
+Bądźmy sprawiedliwi wobec screenshotów: są dobre. W benchmarku, do którego zaraz dojdę, Claude Sonnet 5.5 w Claude Code znalazł 94% zmian, porównując dwa screenshoty. Ale te brakujące 6% nie jest losowe. Na dziesięciu stronach, gdzie zmieniłem tylko line height, zauważył zmianę na jednej. Pomijał też część zmian paddingu i letter spacingu, a to problem, bo subtelne zmiany to dokładnie to, do czego służą testy wizualne.
 
-- **Tokeny.** Obrazy kosztują tokeny, koszt zależy od modelu i rozmiaru obrazu, a nieudany test to zwykle co najmniej dwa obrazy (oczekiwany, aktualny) plus nakładka diffa. Screenshot całej strony razy trzy, razy każdy nieudany test, sumuje się w pętli, która może się powtarzać wiele razy w jednym zadaniu. <!-- TODO(pixsame): dodać realne liczby tokenów zmierzone na konkretnym modelu i rozmiarze obrazu. Nie używać liczb z pamięci; patrz pomysły z backlogu #66, #67, #81. -->
-- **Mglistość.** Modele wizyjne dobrze opisują, co jest na obrazie, a wyraźnie mniej niezawodnie wychwytują drobną różnicę między dwoma niemal identycznymi obrazami. Subtelne zmiany (kilka pikseli przesunięcia, nieco inny odcień) to dokładnie to, do czego służą testy wizualne. <!-- TODO(pixsame): poprzeć to zmierzonym przykładem zamiast ogólnego twierdzenia przed publikacją. -->
-- **Nakładka jest dla ludzi.** Czerwone podświetlenie na screenshocie zasłania piksele, które mają znaczenie, i nic nie mówi o rodzaju zmiany.
-
-Agenci robią więc jedno z dwojga: przelatują tekst i zgadują albo wydają sporo tokenów na oglądanie obrazków i też zgadują.
+No i jest cena. Claude Code dokłada do każdego wywołania około 6 900 tokenów własnych instrukcji. Do tego para screenshotów (przed i po, 1280x800) kosztuje około 3 000 tokenów na jedno sprawdzenie. Nieudany test wizualny zwykle przynosi jeszcze trzeci obraz, nakładkę diffa, a ta jest zrobiona dla ludzi: czerwone podświetlenie leży na pikselach, które mają znaczenie, i nie mówi nic o rodzaju zmiany.
 
 ## Problem zgadywania
 
-Prawdziwe szkody dzieją się właśnie tu. Kilka znanych scenariuszy:
+Gdy wynik jest cienki albo drogi, agent zgaduje. Kilka scenariuszy, które możesz znać:
 
-- **„Naprawianie" testu zamiast UI.** Agent widzi porażkę i aktualizuje baseline'y, bo to najkrótsza droga do zielonego. Czasem to słuszne. Czasem właśnie zatwierdził regresję.
-- **Zła przyczyna.** Agent zmienił padding `.card`, nieudany screenshot pokazuje też stopkę 8 px niżej, a agent „naprawia" stopkę.
-- **Pętla bez postępu.** Poprawia CSS, uruchamia ponownie, dostaje kolejną mglistą porażkę, poprawia znowu.
+- Naprawia test zamiast UI. Agent widzi błąd i aktualizuje baseline'y, bo to najkrótsza droga do zielonego. Czasem to słuszne. Czasem właśnie zatwierdził regresję.
+- Wini złą przyczynę. Agent zmienił padding `.card`, na nieudanym screenshocie stopka jest też 8px niżej, więc „naprawia" stopkę.
+- Kręci się w kółko. Poprawia CSS, odpala ponownie, dostaje kolejny mglisty błąd, poprawia znowu.
 
-Żadne z tych zachowań nie wynika z tego, że model jest „zły". Dostał wynik w ludzkim kształcie, z brakującą najważniejszą częścią.
+Żaden z tych przypadków nie oznacza, że model jest zły. Dostał wynik skrojony pod człowieka, z brakującą najważniejszą częścią.
 
-## Co zawiera diff w kształcie dla agenta
+## Co zawiera diff skrojony pod agenta
 
-Jeśli zaprojektujemy wynik pod odbiorcę, który ma na jego podstawie działać, lista jest krótka:
+Jeśli zaprojektujemy wynik dla odbiorcy, który ma na jego podstawie działać, lista jest krótka:
 
-1. **Rodzaj zmiany.** Tekst się zmienił, kolor, element się przesunął, został dodany lub usunięty, zmienił rozmiar. Nie „piksele się różnią".
-2. **Gdzie.** Regiony ze współrzędnymi, żeby agent mógł je zmapować na komponent lub selektor zamiast wpatrywać się w obraz.
-3. **Jak duże.** Region szeroki na 4 px to inna historia niż połowa viewportu.
-4. **Podsumowanie gotowe do werdyktu.** Zdanie lub dwa, np. „nagłówek przesunął się o 8 px w dół, a wszystko pod nim razem z nim", żeby widać było jedną przyczynę źródłową.
-5. **Obrazy na żądanie.** Wskaźniki do obrazów oczekiwanego, aktualnego i diffa, otwieranych tylko wtedy, gdy tekst nie wystarcza.
+1. Jaki to rodzaj zmiany: tekst, kolor, element przesunięty, dodany, usunięty albo zmieniony rozmiarem. Nie „piksele się różnią".
+2. Który element, żeby agent mógł zmapować go na komponent albo selektor, zamiast wpatrywać się w obraz.
+3. Jak duża: przycisk szerszy o 4px to inna historia niż sekcja niżej o pół viewportu.
+4. Czy zmieniło się coś, co nie miało się zmienić.
+5. Obrazy tylko wtedy, gdy tekst nie wystarcza.
 
-W postaci JSON wyglądałoby to mniej więcej tak (ilustracyjnie, to nie jest prawdziwy format Pixsame):
+Tak to wygląda w `pixsame snap`, poleceniu, które dodałem do Pixsame dokładnie w tym celu. Odpalasz je na stronie przed edycją i jeszcze raz po:
 
-```json
-{
-    "test": "pricing page / desktop",
-    "status": "changed",
-    "summary": "One region changed: the primary button is 8px lower than in the baseline.",
-    "regions": [
-        {
-            "kind": "moved",
-            "box": { "x": 640, "y": 312, "width": 180, "height": 44 },
-            "delta": { "x": 0, "y": 8 }
-        }
-    ],
-    "images": {
-        "expected": "baseline/pricing-desktop.png",
-        "actual": "run/pricing-desktop.png",
-        "diff": "run/pricing-desktop.diff.png"
-    }
-}
+```bash
+npx pixsame snap http://localhost:3000/cart   # przed edycją: zapisuje pierwszą migawkę
+# ...edycja...
+npx pixsame snap http://localhost:3000/cart   # po: mówi, co się różni
 ```
 
-<!-- TODO(pixsame): zastąpić ilustracyjny JSON prawdziwym formatem wyjścia Pixsame po weryfikacji w repozytorium i napisać, które z tych pól faktycznie są wydane. -->
+```
+http://localhost:3000/cart at 1280x800: 2 changes since the first capture on commit 25b0fb7:
+  - button.checkout "Checkout": border-radius 8px → 4px, padding 12px → 16px; resized 80.3x39 → 88.3x47
+  - 1 element moved down by 8 px: p "Total: 24.99"
+```
 
-Dzięki temu agent często może zdecydować bez otwierania żadnego obrazu: „zmieniłem margines przycisku, przycisk przesunął się o 8 px, to zamierzona zmiana, aktualizuję baseline" albo „tego nie ruszałem, trzeba zbadać".
+Każda linia to jeden fakt: element, właściwość, obie wartości. Zmiana paddingu powiększyła przycisk, a akapit pod nim przesunął się w dół z tego powodu, i widać to bez otwierania choćby jednego obrazu. Gdy layout nie potrafi wyjaśnić zmiany (canvas, obrazek), `snap` zapisuje mały wycinek przed i po i wypisuje ścieżki, więc agent może obejrzeć dwa malutkie obrazki zamiast dwóch pełnych screenshotów.
+
+To nie jest test, więc nie ma baseline'u do zatwierdzania. Obie migawki pochodzą z tej samej przeglądarki na tej samej maszynie, a każda jest robiona dwa razy, więc to, co różni się między nimi (zegar, karuzela), jest pomijane i zgłaszane jako pominięte.
+
+## Czy agent zmienił coś jeszcze?
+
+Najbardziej lubię `--only`. Mówisz poleceniu, który element chciałeś zmienić:
+
+```bash
+npx pixsame snap http://localhost:3000/cart --only '.checkout-button'
+```
+
+```
+http://localhost:3000/cart at 1280x800: 3 changes since the first capture on commit 25b0fb7, 1 of them NOT on .checkout-button:
+  - OUTSIDE: text changed on h1: "Cart" → "Basket"
+  - button.checkout "Checkout": border-radius 8px → 4px, padding 12px → 16px; resized 80.3x39 → 88.3x47
+  - 1 element moved down by 8 px: p "Total: 24.99"
+```
+
+Wszystko, co nie dotyczy tego elementu i nie jest przez niego spowodowane, dostaje `OUTSIDE:`, jest wypisane na początku i sprawia, że polecenie kończy się kodem 1. To dokładnie ta sytuacja, w której agent zmienił nagłówek przy stylowaniu przycisku, a liczba pikseli nigdy by Ci tego nie powiedziała. Kod wyjścia 1 to coś, na co pętla agenta może zareagować bez czytania ani słowa.
+
+## Czy to działa?
+
+Zmierzyłem to, ze wszystkimi zwykłymi zastrzeżeniami. Benchmark ma dziesięć małych stron, które napisałem, 29 rodzajów zmian pojedynczej właściwości CSS (290 zmienionych stron) i 30 niezmienionych. Agent za każdym razem dostaje to samo zadanie: wypisz każdą różnicę wizualną. Różni się tylko materiał:
+
+| Co dostał agent        | Znalezione zmiany | Koszt jednej odpowiedzi |
+| ---------------------- | ----------------- | ----------------------- |
+| Dwa screenshoty        | 94%               | $0.0158                 |
+| Wynik `pixsame snap`   | 99%               | $0.0049                 |
+
+Liczby dotyczą Claude Sonnet 5.5 w Claude Code. Bez stałego narzutu agenta wynik `snap` kosztuje około 180 tokenów wejściowych, wobec około 3 000 dla dwóch screenshotów. Przy zmianie line height agent znalazł 1 z 10 ze screenshotów i 10 z 10 z `snap`. Na niezmienionych stronach nikt nie wymyślił różnicy. Gemini 4 Carbon uzyskał 92% ze screenshotów i 100% z `snap`, przez API, a nie w agencie, więc porównywalny jest tylko ten procent.
+
+Zanim zacytujesz te liczby gdziekolwiek, oto czego nie pokazują:
+
+- To dwa modele i jeden rodzaj zmiany: jedna właściwość CSS na jednym elemencie. Prawdziwa zmiana dotyka kilku.
+- Strony są małe (od 40 do 80 elementów), a ja napisałem i strony, i narzędzie. Zmieniałem `snap` po pierwszym przebiegu (wtedy znajdował 77%), a potem testowałem go trzy razy na stronach, których nie widział. Wynikiem jest tylko ostatni zestaw.
+- Na DiffSpot, benchmarku prawdziwych stron, których nie pisałem, nie ma stron do uruchomienia `snap`, są tylko screenshoty. Tam samo porównanie pikseli z Pixsame podniosło Claude'a z 88% do 94%.
+
+Strony, zmiany, harness i surowe odpowiedzi są w [folderze benchmarku](https://github.com/pixsame/pixsame/blob/main/benchmark/README.md), więc możesz go odpalić ponownie albo spróbować go złamać.
 
 ## Trzy zasady wpinania testów wizualnych w pętlę agenta
 
-Niezależnie od używanego narzędzia:
+Niezależnie od narzędzia:
 
-1. **Najpierw tekst, obrazy na końcu.** Daj agentowi zwięzłe, ustrukturyzowane podsumowanie i pozwól mu prosić o piksele tylko wtedy, gdy podsumowanie jest niejednoznaczne.
-2. **Nigdy nie pozwalaj na ciche auto-zatwierdzanie.** Aktualizacja baseline'u to decyzja. Niech agent napisze, co się zmieniło i dlaczego jest to zamierzone, a człowiek (albo jasna polityka) niech pilnuje, co jest zatwierdzane.
-3. **Najpierw uczyń środowisko deterministycznym.** Agent ganiający za flaky porażkami spala tokeny na szum. Zobacz [Testy screenshotowe nie są flaky. Flaky jest Twoje środowisko](/post/screenshot-tests-arent-flaky-your-environment-is/).
+1. Najpierw tekst, obrazy na końcu. Daj agentowi zwięzłe podsumowanie i pozwól mu prosić o piksele tylko wtedy, gdy podsumowanie jest niejednoznaczne.
+2. Nigdy nie pozwalaj zatwierdzać po cichu. Aktualizacja baseline'u to decyzja. Niech agent powie, co się zmieniło i dlaczego jest to zamierzone, a człowiek albo jasna polityka zostają w pętli.
+3. Najpierw zadbaj o deterministyczne środowisko. Agent gonący flaky błędy spala tokeny na szum. Zobacz [Testy ze screenshotami nie są flaky, to Twoje środowisko takie jest](/post/screenshot-tests-arent-flaky-your-environment-is/).
 
-## Gdzie jest Pixsame
+## Wpięcie w Claude Code
 
-[Pixsame](https://pixsame.com) to narzędzie do testów regresji wizualnej od FRSource, a wynik czytelny dla agentów to jeden z powodów, dla których ten temat nas obchodzi.
+`npx pixsame init` kopiuje do `.claude/skills` skill o nazwie `pixsame-verify`. Uczy on agenta powyższej pętli: migawka przed edycją, edycja, kolejna migawka z `--only`, poprawienie tego, co ma `OUTSIDE:`, i wklejenie `pixsame snap --report` do opisu pull requesta. Skille mają format Agent Skills, więc inni agenci też je przeczytają, jeśli wskażesz `--skills-dir` na właściwy folder.
 
-<!-- TODO(pixsame): opisać na podstawie repozytorium, co Pixsame obecnie daje agentowi (wynik tekstowy, wyniki ustrukturyzowane, wykrywanie „przesunięte vs zmienione" itd.). Wymieniać tylko to, co wydane; planów nie umieszczać w artykule. -->
-
-> **[Placeholder]** Dodaj prawdziwe „przed i po": to samo nieudane uruchomienie widziane przez agenta przez (a) zwykły wynik z liczbą pikseli i (b) wynik Pixsame, wraz z działaniem agenta, które z tego wynikło.
+Z `--hook` dodaje też hook Stop. Gdy agent chce skończyć, a strona, którą migawkował, zmieniła się w sposób, którego nikt jeszcze nie obejrzał, zostaje raz wstrzymany i dostaje listę zmian. Nigdy nie zablokuje go na dobre: brak migawek, zatrzymany serwer deweloperski albo strona, której nie da się otworzyć, pozwalają mu skończyć.
 
 ## Podsumowanie
 
-Czerwona plama była świetnym interfejsem dla człowieka na końcu potoku. Agenci to nowy odbiorca o innych potrzebach: nie chcą obrazu różnicy, chcą jej opisu. Daj im zdanie, współrzędne i rodzaj zmiany, a piksele zostaw na przypadki, które ich potrzebują.
+Czerwona plama była świetnym interfejsem dla człowieka na końcu pipeline'u. Agent potrzebuje innego: zdania, elementu, właściwości i dwóch wartości, z pikselami zostawionymi na przypadki, które naprawdę ich potrzebują.
