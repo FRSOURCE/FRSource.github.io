@@ -119,7 +119,7 @@ Zanim zrzucisz winę na flakiness, sprawdź, czy Twoje testy wizualne:
 
 ## Gdzie jest Pixsame
 
-Pracuję nad [Pixsame](https://pixsame.com), zestawem narzędzi do testów regresji wizualnej, które trzymają baseline'y w Twoim repo. Żadne narzędzie nie zrobi z niedeterministycznego środowiska deterministycznego, ale może ułatwić zobaczenie przyczyny, tak by błąd nie był tylko czerwoną plamą, w którą trzeba się wpatrywać. Dwie rzeczy w pakiecie dla Playwrighta celują dokładnie w podejrzanych z góry.
+Pracuję nad [Pixsame](https://pixsame.com), zestawem narzędzi do testów regresji wizualnej, które trzymają baseline'y w Twoim repo. Żadne narzędzie nie zrobi z niedeterministycznego środowiska deterministycznego, ale może ułatwić zobaczenie przyczyny, tak by błąd nie był tylko czerwoną plamą, w którą trzeba się wpatrywać. Dwie rzeczy w [pakiecie dla Playwrighta](https://pixsame.com/playwright/) celują dokładnie w podejrzanych z góry.
 
 Pierwsza to `remoteBrowser()`. Uruchamia przeglądarkę w oficjalnym obrazie Dockera Playwrighta, a test runner, serwer deweloperski i edytor zostają na hoście:
 

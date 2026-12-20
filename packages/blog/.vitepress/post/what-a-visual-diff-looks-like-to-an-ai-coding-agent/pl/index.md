@@ -62,7 +62,7 @@ Jeśli zaprojektujemy wynik dla odbiorcy, który ma na jego podstawie działać,
 4. Czy zmieniło się coś, co nie miało się zmienić.
 5. Obrazy tylko wtedy, gdy tekst nie wystarcza.
 
-Tak to wygląda w `pixsame snap`, poleceniu, które dodałem do Pixsame dokładnie w tym celu. Odpalasz je na stronie przed edycją i jeszcze raz po:
+Tak to wygląda w `pixsame snap`, poleceniu, które dodałem do [Pixsame](https://pixsame.com/agents/) dokładnie w tym celu. Odpalasz je na stronie przed edycją i jeszcze raz po:
 
 ```bash
 npx pixsame snap http://localhost:3000/cart   # przed edycją: zapisuje pierwszą migawkę

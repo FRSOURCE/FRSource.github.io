@@ -62,7 +62,7 @@ If we design the output for the reader that is going to act on it, the list is s
 4. Whether anything changed that was not supposed to change.
 5. Pictures only when the text is not enough.
 
-Here is what that looks like in `pixsame snap`, a command I added to Pixsame for exactly this. You run it against a page before you start editing, and again after:
+Here is what that looks like in `pixsame snap`, a command I added to [Pixsame](https://pixsame.com/agents/) for exactly this. You run it against a page before you start editing, and again after:
 
 ```bash
 npx pixsame snap http://localhost:3000/cart   # before the edit: saves the first capture

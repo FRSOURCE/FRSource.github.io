@@ -119,7 +119,7 @@ Before blaming flakiness, check that your visual suite:
 
 ## Where Pixsame fits
 
-I work on [Pixsame](https://pixsame.com), a set of visual regression tools that keep baselines in your repo. No tool can make a non-deterministic environment deterministic, but it can make the cause easier to see, so a failure is not just a red blob you have to squint at. Two things in the Playwright package target the suspects above.
+I work on [Pixsame](https://pixsame.com), a set of visual regression tools that keep baselines in your repo. No tool can make a non-deterministic environment deterministic, but it can make the cause easier to see, so a failure is not just a red blob you have to squint at. Two things in [the Playwright package](https://pixsame.com/playwright/) target the suspects above.
 
 The first is `remoteBrowser()`. It runs the browser inside the official Playwright Docker image, while the test runner, your dev server and your editor stay on the host:
 
