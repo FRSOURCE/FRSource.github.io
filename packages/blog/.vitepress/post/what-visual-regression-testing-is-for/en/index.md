@@ -29,11 +29,11 @@ A visual test makes exactly one claim: **nothing visibly changed that you did no
 
 That's a narrower promise than "the UI is correct". The baseline is simply a picture of what you accepted last time. The test compares today's picture with it and tells you where they differ. Whether yesterday's picture was right is not something it knows.
 
-That narrow claim is still valuable. It catches the CSS tweak that quietly moved a button in a page you never opened, the dependency bump that changed a font weight, the refactor that was supposed to be a no-op. These are exactly the changes that human review misses, because nobody looks at what a diff did _not_ touch.
+It's still worth having. It catches the CSS tweak that quietly moved a button in a page you never opened, the dependency bump that changed a font weight, the refactor that was supposed to be a no-op. These are exactly the changes that human review misses, because nobody looks at what a diff did _not_ touch.
 
 ## What it cannot prove
 
-Here is the part people tend to skip. A visual test says nothing about:
+This is the part people tend to skip. A visual test says nothing about:
 
 - **Correctness.** If the baseline shows the wrong total, the test happily protects the wrong total.
 - **Accessibility.** Pixels do not carry roles, names, focus order or contrast intent.
@@ -57,7 +57,7 @@ The result: **0 differing pixels out of 294,000 (0.00%).** The test passes. Here
 
 ![The checkout page after the change: an order card and a blue "Pay now" button](/post/what-visual-regression-testing-is-for/a-after.webp)
 
-But the browser's accessibility tree tells a different story. Before:
+But the browser's accessibility tree sees it differently. Before:
 
     - button "Pay now"
 
@@ -71,19 +71,19 @@ So pair it with other tests: a role-based assertion (`getByRole('button', { name
 
 ### A diff that looks scary but is harmless
 
-The opposite case is just as instructive. I made a small dashboard page with four cards, then changed one thing: `margin-top: 1px` on the `<h1>`. One pixel.
+The opposite case: a diff that looks like a disaster. I made a small dashboard page with a heading and a stack of cards, then changed one thing: `margin-top: 1px` on the `<h1>`. One pixel.
 
 Same setup, same pixelmatch options. Result: **7,884 differing pixels out of 294,000 (2.68%).** Here is the baseline, the new screenshot and the diff:
 
-![Dashboard baseline](/post/what-visual-regression-testing-is-for/b-before.webp)
+![The dashboard baseline: a heading and a stack of cards](/post/what-visual-regression-testing-is-for/b-before.webp)
 
-![Dashboard after a 1px margin change](/post/what-visual-regression-testing-is-for/b-after.webp)
+![The same dashboard after a 1px margin-top on the heading](/post/what-visual-regression-testing-is-for/b-after.webp)
 
-![Pixelmatch diff: every edge below the heading is marked as changed](/post/what-visual-regression-testing-is-for/b-diff.webp)
+![Pixelmatch diff: the heading and every text line and card border below it are marked in red and yellow](/post/what-visual-regression-testing-is-for/b-diff.webp)
 
 That diff looks like the whole page broke. Every text line and every card border is marked. In reality, a single heading moved down by one pixel and pushed everything under it. Whether that's harmless depends on your intent. If you meant it, fine. If it came from a drive-by edit, it's a very noisy way to learn about it.
 
-The lesson is not that the tool is wrong. The size of a diff tells you almost nothing about how serious the change is. A one-pixel margin lights up 2.68% of the page, while the broken button lit up 0%.
+The tool isn't wrong here. The size of a diff tells you almost nothing about how serious the change is. A one-pixel margin lights up 2.68% of the page, while the broken button lit up 0%.
 
 ## Why "update snapshots" becomes a reflex
 
@@ -93,7 +93,7 @@ I think there are three reasons.
 2. **Noise trains you.** Every false alarm (font rendering differences between machines, a timestamp, an animation caught mid-frame) teaches you that red usually means nothing. Once that is your prior, you stop looking.
 3. **Big diffs are unreadable.** The 1px example above is a mild case. When a shared component changes, forty screenshots go red at once, and nobody reviews forty images carefully.
 
-None of these is a character flaw. They are what you get when the review step is more painful than the bypass. So the fix isn't "try harder", it's making the review cheaper.
+Nobody is being lazy here. It's what happens when reviewing hurts more than skipping. "Try harder" won't fix that; making review cheaper will.
 
 ## How to review a diff well
 
@@ -126,6 +126,6 @@ Visual regression testing is a **change detector**. It tells you, cheaply and ex
 
 Used that way, it's a safety net for the changes nobody was looking at. Used as a rubber stamp, it's a slower way of doing nothing.
 
-<!-- TODO(user): link visual-regression.dev here as a neutral reference once the site is confirmed live. -->
+If you want a vendor-neutral explanation of how image diffing, baselines and flaky screenshots work, [visual-regression.dev](https://visual-regression.dev) is a good place to start.
 
 _Disclosure: I'm also behind [Pixsame](https://pixsame.com), a visual testing tool with Cypress and Playwright plugins. Nothing in this post depends on it; the examples above used plain pixelmatch._
